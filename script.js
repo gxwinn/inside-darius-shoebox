@@ -59,8 +59,10 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const screens = document.querySelectorAll(".screen");
 const storageKey = "darius-shoebox-examined";
 const envelopeIndex = memories.length - 1;
-const envelopeHash = `memory-${memories.length}`;
-const lockMessage = "Explore the other four memories first to understand why this stays sealed.";
+const lockMessage = "Open the marked keepsake first to uncover this memory.";
+const shoreLockMessage = "Explore all five keepsakes before walking to the shore.";
+const openingDuration = 2700;
+const closingDuration = 1250;
 const lockNotes = document.querySelectorAll(".lock-note");
 let currentScreen = "home";
 let currentMemory = null;
@@ -78,35 +80,59 @@ function restoreProgress() {
   if (!Array.isArray(stored)) {
     return new Set();
   }
-  const progress = new Set(stored.filter((item) =>
+  return new Set(stored.filter((item) =>
     Number.isInteger(item) && item >= 0 && item < memories.length));
-  if (envelopeLocked(progress)) progress.delete(envelopeIndex);
-  return progress;
 }
 
 const examined = restoreProgress();
 
-function envelopeLocked(progress) {
-  return memories.slice(0, envelopeIndex).some((_, index) => !progress.has(index));
+function nextUnseenMemory() {
+  return memories.findIndex((_, index) => !examined.has(index));
+}
+
+function isMemoryLocked(index) {
+  return !examined.has(index) && index !== nextUnseenMemory();
+}
+
+function lockedDestination(hash) {
+  const match = /^memory-([1-5])$/.exec(hash);
+  if (match && isMemoryLocked(Number(match[1]) - 1)) return lockMessage;
+  if (hash === "shore" && nextUnseenMemory() !== -1) return shoreLockMessage;
+  return "";
 }
 
 function renderProgress() {
+  const next = nextUnseenMemory();
   byId("progress-label").textContent = `${examined.size} / ${memories.length} Memories Examined`;
   document.querySelectorAll(".progress-dots i").forEach((dot, index) => {
     dot.classList.toggle("complete", index < examined.size);
   });
-  document.querySelectorAll("[data-memory]").forEach((link) => {
-    const index = Number(link.dataset.memory);
+  document.querySelectorAll("[data-memory]").forEach((entry) => {
+    const index = Number(entry.dataset.memory);
     const visited = examined.has(index);
-    const locked = index === envelopeIndex && envelopeLocked(examined);
-    link.classList.toggle("examined", visited);
-    link.classList.toggle("locked", locked);
-    if (locked) link.setAttribute("aria-description", lockMessage);
-    else link.removeAttribute("aria-description");
-    const marker = link.querySelector(".visit-mark");
+    const observed = entry.classList.contains("observed-panel");
+    const locked = !observed && isMemoryLocked(index);
+    entry.classList.toggle("examined", visited);
+    entry.classList.toggle("locked", locked);
+    entry.classList.toggle("next-keepsake", !observed && index === next);
+    const label = entry.querySelector(".memory-label");
+    if (label) label.hidden = observed ? !visited : locked;
+    const placeholder = entry.querySelector(".unknown-memory");
+    if (placeholder) placeholder.hidden = observed ? visited : !locked;
+    const image = entry.querySelector("img");
+    if (observed) image.hidden = !visited;
+    if (locked) entry.setAttribute("aria-description", lockMessage);
+    else if (!observed && index === next) entry.setAttribute("aria-description", "Open next");
+    else entry.removeAttribute("aria-description");
+    const marker = entry.querySelector(".visit-mark");
     if (marker) marker.hidden = !visited;
   });
-  byId("finale-cta").hidden = examined.size < memories.length;
+  const complete = next === -1;
+  const shoreLink = byId("shore-link");
+  shoreLink.classList.toggle("locked", !complete);
+  if (complete) shoreLink.removeAttribute("aria-description");
+  else shoreLink.setAttribute("aria-description", shoreLockMessage);
+  byId("finale-cta").hidden = !complete;
 }
 
 function remember(index) {
@@ -120,15 +146,16 @@ function remember(index) {
   renderProgress();
 }
 
-function createMemoryLink(memory, index, variant) {
-  const link = document.createElement("a");
-  link.href = `#memory-${index + 1}`;
-  link.className = variant;
-  link.dataset.memory = index;
+function createMemoryEntry(memory, index, variant) {
+  const observed = variant === "observed-panel";
+  const entry = document.createElement(observed ? "li" : "a");
+  if (!observed) entry.href = `#memory-${index + 1}`;
+  entry.className = variant;
+  entry.dataset.memory = index;
 
   if (variant === "timeline-link") {
-    link.textContent = memory.age;
-    return link;
+    entry.textContent = memory.age;
+    return entry;
   }
 
   const image = document.createElement("img");
@@ -142,7 +169,7 @@ function createMemoryLink(memory, index, variant) {
   text.className = "memory-label";
   const meta = document.createElement("span");
   meta.className = "artifact-meta";
-  meta.textContent = variant === "preview-link" ? memory.age : `${memory.age} • Chapter ${memory.chapter} • ${memory.theme}`;
+  meta.textContent = observed ? memory.age : `${memory.age} • Chapter ${memory.chapter} • ${memory.theme}`;
   const title = document.createElement("strong");
   title.textContent = memory.title;
   const marker = document.createElement("span");
@@ -151,22 +178,26 @@ function createMemoryLink(memory, index, variant) {
   marker.setAttribute("aria-label", "Examined");
   marker.hidden = true;
 
+  const placeholder = document.createElement("span");
+  placeholder.className = "unknown-memory";
+  placeholder.textContent = "?";
+  placeholder.setAttribute("aria-label", observed ? "Unobserved item" : "Closed keepsake");
+  placeholder.hidden = true;
   text.append(meta, title);
-  link.append(image, text, marker);
-  return link;
+  entry.append(image, text, marker, placeholder);
+  return entry;
 }
 
 function buildMemoryLinks() {
   memories.forEach((memory, index) => {
-    const preview = document.createElement("li");
-    preview.append(createMemoryLink(memory, index, "preview-link"));
-    byId("preview-list").append(preview);
-    byId("artifact-layout").append(createMemoryLink(memory, index, "artifact"));
-    byId("timeline").append(createMemoryLink(memory, index, "timeline-link"));
+    byId("observed-list").append(createMemoryEntry(memory, index, "observed-panel"));
+    byId("artifact-layout").append(createMemoryEntry(memory, index, "artifact"));
+    byId("timeline").append(createMemoryEntry(memory, index, "timeline-link"));
   });
   const shore = document.createElement("a");
   shore.href = "#shore";
   shore.className = "timeline-link";
+  shore.id = "shore-link";
   shore.textContent = "The Sea";
   byId("timeline").append(shore);
 }
@@ -188,13 +219,13 @@ function showMemory(index) {
   if (!reducedMotion.matches) {
     inspection.querySelector(".inspection-body").animate(
       [{ opacity: .55, transform: "scale(.985) rotate(-.12deg)" }, { opacity: 1, transform: "none" }],
-      { duration: 240, easing: "ease-out" },
+      { duration: 430, easing: "ease-out" },
     );
   }
   const last = index === envelopeIndex;
   next.hidden = last;
   next.href = last ? "#box" : `#memory-${index + 2}`;
-  byId("finish-memory").hidden = !last;
+  byId("finish-memory").hidden = !last || nextUnseenMemory() !== -1;
 
   if (!inspection.open) inspection.showModal();
   inspection.scrollTop = 0;
@@ -210,10 +241,10 @@ function showScreen(screen) {
   });
 }
 
-function showLockNote() {
-  const id = inspection.open ? "memory-lock-note" : currentScreen === "home" ? "preview-lock-note" : "box-lock-note";
+function showLockNote(message) {
+  const id = inspection.open ? "memory-lock-note" : "box-lock-note";
   const note = byId(id);
-  note.textContent = lockMessage;
+  note.textContent = message;
   note.scrollIntoView({ block: "nearest" });
 }
 
@@ -243,14 +274,14 @@ function route(focus = true) {
     return;
   }
 
+  const blocked = lockedDestination(hash);
+  if (blocked) {
+    navigate("box", true);
+    showLockNote(blocked);
+    return;
+  }
   const match = /^memory-([1-5])$/.exec(hash);
   if (match) {
-    if (hash === envelopeHash && envelopeLocked(examined)) {
-      navigate("box", true);
-      document.querySelector(`.artifact[data-memory="${envelopeIndex}"]`).focus();
-      showLockNote();
-      return;
-    }
     if (currentScreen !== "box") showScreen("box");
     showMemory(Number(match[1]) - 1);
     return;
@@ -274,8 +305,9 @@ function route(focus = true) {
 }
 
 function navigate(hash, replace = false, focus = true) {
-  if (hash === envelopeHash && envelopeLocked(examined)) {
-    showLockNote();
+  const blocked = lockedDestination(hash);
+  if (blocked) {
+    showLockNote(blocked);
     return;
   }
   cancelTransition();
@@ -350,12 +382,16 @@ document.addEventListener("click", (event) => {
   const reveal = event.target.closest("[data-reveal]");
   const detailImage = event.target.closest(".smoke-image, .envelope-image");
   if (openBox && !byId("home").hidden) {
-    changeScene(document.querySelector(".hero-scene"), "opening", "box", 720);
+    changeScene(cover, "opening", "box", openingDuration);
   } else if (openBox) {
     navigate("box");
   } else if (closeBox) {
+    if (nextUnseenMemory() !== -1) {
+      showLockNote(shoreLockMessage);
+      return;
+    }
     if (inspection.open) navigate("box", true);
-    changeScene(document.querySelector(".box-scene"), "closing", "shore", 790);
+    changeScene(document.querySelector(".box-scene"), "closing", "shore", closingDuration);
   } else if (reveal) {
     if (reveal !== heldArtifact) revealMemoryDetail(reveal);
     heldArtifact = undefined;
@@ -476,5 +512,5 @@ function bindPageGesture(surface, onDrag, onTurn) {
 const cover = document.querySelector(".hero-scene");
 bindPageGesture(cover, (dx) => {
   cover.style.setProperty("--pull", Math.min(Math.abs(dx) / 100, 1));
-}, () => changeScene(cover, "opening", "box", 720));
+}, () => changeScene(cover, "opening", "box", openingDuration));
 bindPageGesture(inspection.querySelector(".inspection-body"), null, (dx) => turnMemory(dx < 0 ? 1 : -1));
