@@ -63,7 +63,7 @@ const envelopeIndex = memories.length - 1;
 const lockMessage = "Open the marked keepsake first to uncover this memory.";
 const shoreLockMessage = "Explore all five keepsakes before walking to the shore.";
 const openingDuration = 2700;
-const closingDuration = 1250;
+const closingDuration = 2350;
 const lockNotes = document.querySelectorAll(".lock-note");
 let currentScreen = "home";
 let currentMemory = null;
@@ -342,7 +342,32 @@ function changeScene(element, className, destination, duration) {
   transition = { element, className, timer: setTimeout(() => navigate(destination), duration) };
 }
 
-function revealMemoryDetail(button) {
+async function revealMemoryDetail(button) {
+  const letter = button.closest(".letter-stage");
+  if (letter && !reducedMotion.matches) {
+    if (letter.dataset.turning) return;
+    letter.dataset.turning = "true";
+    const page = [letter.querySelector(".prop-illustration"), letter.querySelector(".ink-reveals")];
+    const shut = "perspective(850px) rotateY(-78deg) scale(.94)";
+    const open = "perspective(850px) rotateY(78deg) scale(.94)";
+    await Promise.all(page.map((layer) => layer.animate(
+      [{ transform: "none" }, { transform: shut }],
+      { duration: 280, easing: "ease-in", fill: "forwards" },
+    ).finished));
+    if (!button.isConnected) return;
+    applyMemoryDetail(button);
+    await Promise.all(page.map((layer) => layer.animate(
+      [{ transform: open }, { transform: "none" }],
+      { duration: 360, easing: "ease-out" },
+    ).finished));
+    page.forEach((layer) => layer.getAnimations().filter((animation) => animation.playState === "finished").forEach((animation) => animation.cancel()));
+    delete letter.dataset.turning;
+    return;
+  }
+  applyMemoryDetail(button);
+}
+
+function applyMemoryDetail(button) {
   const detail = byId(button.dataset.reveal);
   const toggles = button.hasAttribute("data-toggle");
   const stage = button.closest(".prop-stage");
@@ -381,10 +406,11 @@ function setCloseup(enabled) {
 
 inspectSize.addEventListener("click", () => setCloseup(!inspection.classList.contains("is-closeup")));
 document.querySelector(".replay-drift").addEventListener("click", () => {
-  document.querySelector(".drifting-box").getAnimations().forEach((animation) => {
+  byId("shore").querySelector(".shore-sequence").scrollIntoView({ block: "start" });
+  document.querySelectorAll(".drifting-box, .shore-caption").forEach((element) => element.getAnimations().forEach((animation) => {
     animation.currentTime = 0;
     animation.play();
-  });
+  }));
 });
 
 document.addEventListener("click", (event) => {
