@@ -26,7 +26,7 @@ const memories = [
     chapter: 4,
     theme: "Obsession",
     image: "newspaper",
-    quote: "“We mortals... we don’t work without each other.” (V, ch. 4)",
+    quote: "“But we mortals... we don’t work without each other.” (V, ch. 4)",
     description: "A torn headline announcing the death of Darius’s wife and business partner, Menaka, from cancer. This is the breaking point where sorrow turns into rage, pushing Darius to declare war on Death itself so it can never take anyone from him again.",
   },
   {
@@ -36,7 +36,7 @@ const memories = [
     chapter: 5,
     theme: "The Cost",
     image: "letter",
-    quote: "“Along the way I forgot there were others who needed me, too.” (V, ch. 5)",
+    quote: "“And perhaps along the way I forgot there were others who needed me, too.” (V, ch. 5)",
     description: "Creased from years of hesitation, this letter represents the quiet cost of Darius’s obsession. While he spent decades chasing a cure for Menaka’s loss, his own son grew up without a father, proving that fighting the past can make us abandon the living.",
   },
   {
@@ -46,7 +46,7 @@ const memories = [
     chapter: 5,
     theme: "The Choice",
     image: "envelope",
-    quote: "“The real miracle is a three-legged pup clinging desperately to life.” (V, ch. 5)",
+    quote: "“And here, the real miracle is a three-legged pup clinging desperately to life.” (V, ch. 5)",
     description: "Darius actually solved death, and then tucked the answer away on his top shelf forever. Spending his last years in Goa caring for injured strays and calling Neel back home, he realizes that endless time would only erase the urgency that makes love and forgiveness matter.",
   },
 ];
