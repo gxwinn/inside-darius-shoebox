@@ -54,6 +54,7 @@ const memories = [
 const byId = (id) => document.getElementById(id);
 const inspection = byId("inspection");
 const memoryVisual = byId("memory-visual");
+const inspectSize = inspection.querySelector(".inspect-size");
 const infoDialogs = { about: byId("about"), "works-cited": byId("works-cited") };
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const screens = document.querySelectorAll(".screen");
@@ -229,7 +230,8 @@ function showMemory(index) {
 
   if (!inspection.open) inspection.showModal();
   inspection.scrollTop = 0;
-  byId("memory-title").focus({ preventScroll: true });
+  const focusTarget = inspection.classList.contains("is-closeup") ? inspectSize : byId("memory-title");
+  focusTarget.focus({ preventScroll: true });
 }
 
 function showScreen(screen) {
@@ -268,6 +270,7 @@ function route(focus = true) {
   if (info) {
     if (inspection.open) {
       inspection.close();
+      setCloseup(false);
       currentMemory = null;
     }
     showInfo(info);
@@ -289,7 +292,10 @@ function route(focus = true) {
 
   const previousMemory = currentMemory;
   currentMemory = null;
-  if (inspection.open) inspection.close();
+  if (inspection.open) {
+    inspection.close();
+    setCloseup(false);
+  }
   const previousScreen = currentScreen;
   const screen = hash === "box" || hash === "shore" ? hash : "home";
   showScreen(screen);
@@ -339,48 +345,52 @@ function changeScene(element, className, destination, duration) {
 function revealMemoryDetail(button) {
   const detail = byId(button.dataset.reveal);
   const toggles = button.hasAttribute("data-toggle");
-  const reveals = memoryVisual.querySelector(".revelations");
+  const stage = button.closest(".prop-stage");
+  const reveals = stage.querySelector(".ink-reveals");
   const show = !toggles || detail.hidden;
   Array.from(reveals.children).forEach((child) => {
     child.hidden = child === detail ? !show : !(child.hasAttribute("data-alternate") && !show);
   });
   if (toggles) {
     button.setAttribute("aria-expanded", show);
+    const label = button.querySelector("span");
+    button.dataset.initialLabel ||= label.textContent;
+    label.textContent = show ? button.dataset.openLabel : button.dataset.initialLabel;
   } else {
     memoryVisual.querySelectorAll("[aria-pressed]").forEach((action) => {
       action.setAttribute("aria-pressed", action === button);
     });
   }
 
-  const caption = memoryVisual.querySelector("[data-action-caption]");
-  if (caption) {
-    const initialCaption = caption.dataset.initialCaption || caption.textContent;
-    caption.dataset.initialCaption = initialCaption;
-    caption.textContent = show ? caption.dataset.actionCaption : initialCaption;
-  }
-
-  const figure = memoryVisual.querySelector(".specimen");
-  const originalLabel = button.dataset.initialLabel || button.getAttribute("aria-label");
-  if (originalLabel && toggles) {
-    button.dataset.initialLabel = originalLabel;
-    const closingLabel = { headline: "Fold the newspaper clipping", poem: "Flip back to the letter", bardhan: "Hide the memory" };
-    button.setAttribute("aria-label", show ? closingLabel[detail.id] : originalLabel);
-  }
-  figure.classList.toggle("revealed", show);
-  figure.classList.toggle("sketch-selected", detail.id === "heartbeat");
+  stage.dataset.active = show ? detail.id : "";
   if (button.hasAttribute("data-resist") && !reducedMotion.matches) {
-    figure.querySelector(".specimen-image").animate(
-      [{ transform: "rotate(0)" }, { transform: "rotate(-2deg)" }, { transform: "rotate(2deg)" }, { transform: "rotate(0)" }],
-      { duration: 440, easing: "ease-in-out" },
+    stage.querySelector(".prop-illustration").animate(
+      [{ transform: "none" }, { transform: "translateX(-5px) rotate(-1deg)" },
+        { transform: "translateX(3px) rotate(.65deg)" }, { transform: "none" }],
+      { duration: 520, easing: "ease-in-out" },
     );
   }
 }
+
+function setCloseup(enabled) {
+  inspection.classList.toggle("is-closeup", enabled);
+  inspectSize.setAttribute("aria-pressed", enabled);
+  inspectSize.textContent = enabled ? "Return to spread" : "Look closer";
+  inspection.scrollTop = 0;
+}
+
+inspectSize.addEventListener("click", () => setCloseup(!inspection.classList.contains("is-closeup")));
+document.querySelector(".replay-drift").addEventListener("click", () => {
+  document.querySelector(".drifting-box").getAnimations().forEach((animation) => {
+    animation.currentTime = 0;
+    animation.play();
+  });
+});
 
 document.addEventListener("click", (event) => {
   const openBox = event.target.closest("[data-open-box]");
   const closeBox = event.target.closest("[data-close-box]");
   const reveal = event.target.closest("[data-reveal]");
-  const detailImage = event.target.closest(".smoke-image, .envelope-image");
   if (openBox && !byId("home").hidden) {
     changeScene(cover, "opening", "box", openingDuration);
   } else if (openBox) {
@@ -395,16 +405,11 @@ document.addEventListener("click", (event) => {
   } else if (reveal) {
     if (reveal !== heldArtifact) revealMemoryDetail(reveal);
     heldArtifact = undefined;
-  } else if (detailImage) {
-    const rect = detailImage.getBoundingClientRect();
-    const leftSide = event.clientX < rect.left + rect.width / 2;
-    const buttons = detailImage.closest(".specimen").querySelectorAll("[data-reveal]");
-    revealMemoryDetail(buttons[leftSide ? 0 : 1]);
   }
 });
 
 memoryVisual.addEventListener("pointerdown", (event) => {
-  const pods = event.target.closest(".jackfruit-action");
+  const pods = event.target.closest(".seed-hotspot");
   if (!pods || event.button !== 0) return;
   heldArtifact = undefined;
   if (pods.getAttribute("aria-expanded") === "true") return;
@@ -473,7 +478,7 @@ function bindPageGesture(surface, onDrag, onTurn) {
   surface.addEventListener("dragstart", (event) => event.preventDefault());
   surface.addEventListener("pointerdown", (event) => {
     if (!event.isPrimary || event.button !== 0) return;
-    start = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    start = { x: event.clientX, y: event.clientY, id: event.pointerId, target: event.target };
     suppressClick = false;
   });
   surface.addEventListener("pointermove", (event) => {
@@ -481,12 +486,12 @@ function bindPageGesture(surface, onDrag, onTurn) {
     const dx = event.clientX - start.x;
     if (Math.abs(dx) > 15 && Math.abs(dx) > Math.abs(event.clientY - start.y) * 1.5) {
       surface.setPointerCapture(event.pointerId);
-      onDrag?.(dx);
+      onDrag?.(dx, start.target);
     }
   });
   function reset() {
+    if (start) onDrag?.(0, start.target);
     start = undefined;
-    onDrag?.(0);
   }
   surface.addEventListener("pointercancel", reset);
   surface.addEventListener("pointerleave", (event) => {
@@ -496,10 +501,11 @@ function bindPageGesture(surface, onDrag, onTurn) {
     if (start?.id !== event.pointerId) return;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
+    const target = start.target;
     reset();
     if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
     suppressClick = true;
-    onTurn(dx);
+    onTurn(dx, target);
   });
   surface.addEventListener("click", (event) => {
     if (!suppressClick || event.detail === 0) return;
@@ -513,4 +519,14 @@ const cover = document.querySelector(".hero-scene");
 bindPageGesture(cover, (dx) => {
   cover.style.setProperty("--pull", Math.min(Math.abs(dx) / 100, 1));
 }, () => changeScene(cover, "opening", "box", openingDuration));
-bindPageGesture(inspection.querySelector(".inspection-body"), null, (dx) => turnMemory(dx < 0 ? 1 : -1));
+
+const paperHotspots = ".newspaper-hotspot, .letter-hotspot";
+bindPageGesture(inspection.querySelector(".inspection-body"), (dx, origin) => {
+  if (dx) clearTimeout(hold);
+  const paper = origin.closest(paperHotspots);
+  if (paper) paper.closest(".prop-stage").style.setProperty("--paper-drag", Math.max(-1, Math.min(1, dx / 90)));
+}, (dx, origin) => {
+  const detail = origin.closest(paperHotspots);
+  if (detail) revealMemoryDetail(detail);
+  else turnMemory(dx < 0 ? 1 : -1);
+});

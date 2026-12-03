@@ -40,6 +40,8 @@
         <figure class="hero-figure">
           <button type="button" class="hero-scene" data-open-box aria-label="Untie the shoebox and look inside">
             <img draggable="false" src="assets/shoebox.jpg" alt="A twine-bound cardboard shoebox on a windowsill overlooking the sea at dusk" width="1536" height="1024" fetchpriority="high">
+            <span class="cover-gap" aria-hidden="true"></span>
+            <span class="cover-lid" aria-hidden="true"></span>
             <span class="turn-strip" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="scene-prompt">Pull the twine sideways to open</span>
           </button>
@@ -73,16 +75,20 @@
     </section>
 
     <section class="screen shore" id="shore" hidden aria-labelledby="shore-title">
-      <div class="shore-scene" aria-hidden="true"><div class="water"></div><div class="drifting-box"></div></div>
+      <div class="shore-scene">
+        <div class="water" aria-hidden="true"></div>
+        <div class="drifting-box" aria-hidden="true"></div>
+        <blockquote class="shore-caption">“Perhaps such things are better left in closed boxes and set adrift out into the sea.” (V, ch. 5)</blockquote>
+      </div>
       <div class="shore-text">
         <p class="eyebrow"><span class="dash"></span> Palolem Beach, Goa</p>
         <h1 id="shore-title" tabindex="-1">Set Adrift Out Into the Sea</h1>
         <div class="essay-text" id="shore-conclusion">
-          <blockquote class="source-quote">“Perhaps such things are better left in closed boxes and set adrift out into the sea.” (V, ch. 5)</blockquote>
           <p>Immortality sounds like a cure when we are hurting, yet no formula can heal old regrets or replace the people we overlook. Leaving the box closed isn’t giving up on life. It’s finally choosing to live it.</p>
         </div>
         <div class="document-actions">
           <a class="button primary" href="#box">Return to the Box</a>
+          <button class="replay-drift text-link" type="button">Replay the Drift</button>
           <a class="text-link" href="#works-cited">View Works Cited</a>
         </div>
       </div>
@@ -114,6 +120,7 @@
   <dialog id="inspection" aria-labelledby="memory-title">
     <div class="inspection-header">
       <a class="text-link" href="#box">Back to the Box</a>
+      <button class="inspect-size" type="button" aria-pressed="false" aria-controls="memory-visual">Look closer</button>
       <button class="close-dialog" type="button" aria-label="Close memory"><span aria-hidden="true">×</span></button>
     </div>
     <div class="inspection-body">
@@ -136,90 +143,83 @@
 
   <template id="visual-1">
     <figure class="specimen">
-      <button class="specimen-image jackfruit-action" type="button" data-reveal="bardhan" data-toggle aria-expanded="false" aria-controls="bardhan" aria-label="Reveal a memory">
-        <img src="assets/jackfruit.jpg" alt="Golden jackfruit beside a pressed green leaf" width="512" height="512">
-      </button>
-      <figcaption>Click the glowing seeds to reveal a memory</figcaption>
+      <div class="prop-stage jackfruit-stage">
+        <img class="prop-illustration" src="assets/jackfruit.jpg" alt="Two golden jackfruit bulbs beside a pressed leaf" width="512" height="512">
+        <button class="ink-hotspot seed-hotspot" type="button" data-reveal="bardhan" data-toggle data-open-label="Set them down" aria-expanded="false" aria-controls="bardhan"><span>Lift the seeds</span></button>
+        <div class="ink-reveals" aria-live="polite">
+          <blockquote class="ink-balloon" id="bardhan" hidden>"Don't forget me, eh, Darius?"</blockquote>
+        </div>
+      </div>
+      <figcaption>Tap or hold the seeds to lift them.</figcaption>
     </figure>
-    <div class="revelations" aria-live="polite">
-      <blockquote id="bardhan" hidden>"Don't forget me, eh, Darius?"</blockquote>
-    </div>
   </template>
 
   <template id="visual-2">
     <figure class="specimen">
-      <div class="specimen-image smoke-image">
-        <img src="assets/cigarette.jpg" alt="A half-smoked cigarette and a singed feather" width="512" height="512">
-        <span class="smoke" aria-hidden="true"></span>
+      <div class="prop-stage smoke-stage">
+        <img class="prop-illustration" src="assets/cigarette.jpg" alt="A half-smoked cigarette and a singed feather" width="512" height="512">
+        <span class="ink-smoke" aria-hidden="true"><i></i><i></i><i></i></span>
+        <button class="ink-hotspot cigarette-hotspot" type="button" data-reveal="laila" aria-pressed="false" aria-controls="laila"><span>Cigarette</span></button>
+        <button class="ink-hotspot feather-hotspot" type="button" data-reveal="factory" aria-pressed="false" aria-controls="factory"><span>Feather</span></button>
+        <div class="ink-reveals" aria-live="polite">
+          <blockquote class="ink-balloon" id="laila" hidden>"The point of life, my friend, is to be smoked." (V, ch. 3)</blockquote>
+          <blockquote class="ink-balloon" id="factory" hidden>"A part of me burned away with Zaf in the pillow factory that night." (V, ch. 3)</blockquote>
+        </div>
       </div>
-      <figcaption>
-        Click the feather or cigarette to inspect
-        <span class="specimen-actions">
-          <button type="button" data-reveal="laila" aria-pressed="false">Cigarette</button>
-          <button type="button" data-reveal="factory" aria-pressed="false">Feather</button>
-        </span>
-      </figcaption>
+      <figcaption>Follow the smoke or brush the feather.</figcaption>
     </figure>
-    <div class="revelations" aria-live="polite">
-      <blockquote id="laila" hidden>"The point of life, my friend, is to be smoked." (V, ch. 3)</blockquote>
-      <blockquote id="factory" hidden>"A part of me burned away with Zaf in the pillow factory that night." (V, ch. 3)</blockquote>
-    </div>
   </template>
 
   <template id="visual-3">
     <figure class="specimen">
-      <button class="specimen-image newspaper-action" type="button" data-reveal="headline" data-toggle aria-expanded="false" aria-controls="headline" aria-label="Unfold the newspaper clipping">
-        <img src="assets/newspaper.jpg" alt="A folded and yellowing newspaper clipping" width="512" height="512">
-        <span class="newspaper-paper" aria-hidden="true"></span>
-      </button>
-      <figcaption data-action-caption="Fold the clipping again.">Click the clipping to unfold it</figcaption>
-    </figure>
-    <div class="revelations" aria-live="polite">
-      <div class="newspaper-text" id="headline" hidden>
-        <p class="masthead">Mumbai Herald</p>
-        <p class="headlines">GENIUS INNOVATOR DARIUS SHAH LOSES WIFE AND BUSINESS PARTNER MENAKA TO CANCER</p>
-        <blockquote>"There will be no place for death here. Not anymore." (V, ch. 4)</blockquote>
+      <div class="prop-stage newspaper-stage">
+        <img class="prop-illustration" src="assets/newspaper.jpg" alt="A folded and yellowing newspaper clipping" width="512" height="512">
+        <div class="ink-reveals" aria-live="polite">
+          <div class="printed-paper newspaper-text" id="headline" hidden>
+            <p class="masthead">Mumbai Herald</p>
+            <p class="headlines">GENIUS INNOVATOR DARIUS SHAH LOSES WIFE AND BUSINESS PARTNER MENAKA TO CANCER</p>
+            <blockquote>"There will be no place for death here. Not anymore." (V, ch. 4)</blockquote>
+          </div>
+        </div>
+        <button class="ink-hotspot newspaper-hotspot" type="button" data-reveal="headline" data-toggle data-open-label="Fold the clipping" aria-expanded="false" aria-controls="headline"><span>Unfold the clipping</span></button>
       </div>
-    </div>
+      <figcaption>Tap or pull the fold to read the headline and Darius’s note.</figcaption>
+    </figure>
   </template>
 
   <template id="visual-4">
     <figure class="specimen">
-      <button class="specimen-image letter-action" type="button" data-reveal="poem" data-toggle aria-expanded="false" aria-controls="poem" aria-label="Flip the letter to the poem">
-        <img src="assets/letter.jpg" alt="Two torn, crumpled pages held together by a brass paperclip" width="512" height="512">
-      </button>
-      <figcaption>Click to flip between the letter and the poem</figcaption>
+      <div class="prop-stage letter-stage">
+        <img class="prop-illustration" src="assets/letter.jpg" alt="Two worn sheets of paper held together by a brass clip" width="512" height="512">
+        <div class="ink-reveals" aria-live="polite">
+          <div class="letter-text" data-alternate>
+            <p>Neel, I know it has been years. I was so busy fighting my own grief that I forgot you needed me too...</p>
+          </div>
+          <div class="poem-text" id="poem" hidden>
+            <p class="poem-title">“scars” by Akur Puri</p>
+            <p>i want to arrive at the end / with scars to show / for rash decisions made / by a careless heart (V, ch. 5)</p>
+          </div>
+        </div>
+        <button class="ink-hotspot letter-hotspot" type="button" data-reveal="poem" data-toggle data-open-label="Show the letter" aria-expanded="false" aria-controls="poem"><span>Turn to the poem</span></button>
+      </div>
+      <figcaption>Tap or drag the corner to turn the letter.</figcaption>
     </figure>
-    <div class="revelations" aria-live="polite">
-      <div class="letter-text" data-alternate>
-        <p>Neel, I know it has been years. I was so busy fighting my own grief that I forgot you needed me too...</p>
-        <div class="redacted-lines" aria-hidden="true"></div>
-      </div>
-      <div class="poem-text" id="poem" hidden>
-        <p class="poem-title">“scars” by Akur Puri</p>
-        <p>i want to arrive at the end / with scars to show / for rash decisions made / by a careless heart (V, ch. 5)</p>
-      </div>
-    </div>
   </template>
 
   <template id="visual-5">
     <figure class="specimen">
-      <div class="specimen-image envelope-image">
-        <img src="assets/envelope.jpg" alt="A sealed envelope with a small pencil sketch of a three-legged puppy" width="512" height="512">
+      <div class="prop-stage envelope-stage">
+        <img class="prop-illustration" src="assets/envelope.jpg" alt="A sealed envelope and a clipped ink sketch of a three-legged puppy" width="512" height="512">
         <span class="envelope-label">The Secret to Unending Life</span>
+        <button class="ink-hotspot seal-hotspot" type="button" data-reveal="sealed" data-resist aria-pressed="false" aria-controls="sealed"><span>Try the seal</span></button>
+        <button class="ink-hotspot sketch-hotspot" type="button" data-reveal="heartbeat" aria-pressed="false" aria-controls="heartbeat"><span>Lift the sketch</span></button>
+        <div class="ink-reveals" aria-live="polite">
+          <p class="ink-balloon" id="sealed" hidden>Sealed by Darius Shah. Some things are better left unopened.</p>
+          <blockquote class="ink-balloon" id="heartbeat" hidden>"Each heartbeat, every breath is a rejection of death." (V, ch. 5)</blockquote>
+        </div>
       </div>
-      <figcaption>
-        Try clicking the sealed envelope or inspect the sketch clipped on top
-        <span class="specimen-actions">
-          <button type="button" data-reveal="sealed" data-resist aria-pressed="false">Try the Envelope</button>
-          <button type="button" data-reveal="heartbeat" aria-pressed="false">Inspect the Sketch</button>
-        </span>
-      </figcaption>
+      <figcaption>Try the wax seal or look at the clipped drawing.</figcaption>
     </figure>
-    <div class="revelations" aria-live="polite">
-      <p class="sealed-message" id="sealed" hidden>Sealed by Darius Shah. Some things are better left unopened.</p>
-      <blockquote id="heartbeat" hidden>"Each heartbeat, every breath is a rejection of death." (V, ch. 5)</blockquote>
-    </div>
   </template>
   <noscript>
     <p class="no-script-note">Enable JavaScript to open the box and interact with the keepsakes.</p>
