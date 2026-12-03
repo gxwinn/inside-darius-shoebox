@@ -182,6 +182,15 @@ function showMemory(index) {
   memoryVisual.replaceChildren(byId(`visual-${index + 1}`).content.cloneNode(true));
 
   const next = byId("next-memory");
+  const previous = byId("previous-memory");
+  previous.hidden = index === 0;
+  previous.href = index ? `#memory-${index}` : "#box";
+  if (!reducedMotion.matches) {
+    inspection.querySelector(".inspection-body").animate(
+      [{ opacity: .55, transform: "scale(.985) rotate(-.12deg)" }, { opacity: 1, transform: "none" }],
+      { duration: 240, easing: "ease-out" },
+    );
+  }
   const last = index === envelopeIndex;
   next.hidden = last;
   next.href = last ? "#box" : `#memory-${index + 2}`;
@@ -409,3 +418,63 @@ byId("about-intro").textContent = byId("landing-intro").textContent;
 buildMemoryLinks();
 renderProgress();
 route(location.hash.length > 1);
+
+function turnMemory(direction) {
+  const index = currentMemory + direction;
+  if (index >= 0 && index < memories.length) navigate(`memory-${index + 1}`);
+}
+
+inspection.addEventListener("keydown", (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  event.preventDefault();
+  turnMemory(event.key === "ArrowLeft" ? -1 : 1);
+});
+
+function bindPageGesture(surface, onDrag, onTurn) {
+  let start;
+  let suppressClick = false;
+  surface.addEventListener("dragstart", (event) => event.preventDefault());
+  surface.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    start = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    suppressClick = false;
+  });
+  surface.addEventListener("pointermove", (event) => {
+    if (start?.id !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    if (Math.abs(dx) > 15 && Math.abs(dx) > Math.abs(event.clientY - start.y) * 1.5) {
+      surface.setPointerCapture(event.pointerId);
+      onDrag?.(dx);
+    }
+  });
+  function reset() {
+    start = undefined;
+    onDrag?.(0);
+  }
+  surface.addEventListener("pointercancel", reset);
+  surface.addEventListener("pointerleave", (event) => {
+    if (!surface.hasPointerCapture(event.pointerId)) reset();
+  });
+  surface.addEventListener("pointerup", (event) => {
+    if (start?.id !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    reset();
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    suppressClick = true;
+    onTurn(dx);
+  });
+  surface.addEventListener("click", (event) => {
+    if (!suppressClick || event.detail === 0) return;
+    suppressClick = false;
+    event.stopPropagation();
+    event.preventDefault();
+  }, true);
+}
+
+const cover = document.querySelector(".hero-scene");
+bindPageGesture(cover, (dx) => {
+  cover.style.setProperty("--pull", Math.min(Math.abs(dx) / 100, 1));
+}, () => changeScene(cover, "opening", "box", 720));
+bindPageGesture(inspection.querySelector(".inspection-body"), null, (dx) => turnMemory(dx < 0 ? 1 : -1));

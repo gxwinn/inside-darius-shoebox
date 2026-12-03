@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f1e7">
+  <meta name="theme-color" content="#f6dfb9">
   <meta name="description" content="An interactive keepsake archive inspired by The Many Deaths of Laila Starr">
   <title>Inside Darius’s Shoebox</title>
   <link rel="stylesheet" href="styles.css">
@@ -29,7 +29,7 @@
     <section class="screen page-width landing" id="home" aria-labelledby="home-title">
       <div class="hero">
         <div class="hero-copy">
-          <h1 id="home-title" tabindex="-1">Inside Darius’s<br class="title-break"> <em>Shoebox</em></h1>
+          <h1 id="home-title" tabindex="-1"><img src="assets/title.png" alt="Inside Darius’s Shoebox" width="850" height="567"></h1>
           <p class="subtitle">An interactive keepsake archive inspired by <cite>The Many Deaths of Laila Starr</cite></p>
           <p class="welcome" id="landing-intro">At the end of Ram V’s graphic novel, Darius Shah hides the secret to immortality inside an old shoebox on his closet shelf, and Laila lets it drift closed into the sea. What if the box held more than just a formula? Open it to trace the five memories that made him leave eternal life untouched.</p>
           <div class="hero-actions">
@@ -39,13 +39,9 @@
         </div>
         <figure class="hero-figure">
           <button type="button" class="hero-scene" data-open-box aria-label="Untie the shoebox and look inside">
-            <img src="assets/shoebox.jpg" alt="A twine-bound cardboard shoebox on a windowsill overlooking the sea at dusk" width="1536" height="1024" fetchpriority="high">
-            <span class="hero-glow" aria-hidden="true"></span>
-            <span class="lid-label" aria-hidden="true">Darius Shah<br>Top Shelf, Palolem</span>
-            <span class="hero-lift" aria-hidden="true"></span>
-            <span class="twine loose-left" aria-hidden="true"></span>
-            <span class="twine loose-right" aria-hidden="true"></span>
-            <span class="scene-prompt"><span class="mouse-prompt">Click to untie and look inside</span><span class="touch-prompt">Tap to untie and look inside</span></span>
+            <img draggable="false" src="assets/shoebox.jpg" alt="A twine-bound cardboard shoebox on a windowsill overlooking the sea at dusk" width="1536" height="1024" fetchpriority="high">
+            <span class="turn-strip" aria-hidden="true"></span>
+            <span class="scene-prompt">Pull the twine sideways to open</span>
           </button>
           <figcaption><span>Palolem, Goa</span><span>The top shelf</span></figcaption>
         </figure>
@@ -136,6 +132,8 @@
           <blockquote class="source-quote" id="memory-quote"></blockquote>
           <p id="memory-description"></p>
         </div>
+        <p class="turn-hint">Swipe sideways or use the arrow keys to turn the page.</p>
+        <a class="text-link previous-memory" id="previous-memory" href="#box">Previous Memory</a>
         <a class="button primary memory-action" id="next-memory" href="#box">Next Memory →</a>
         <button class="button primary memory-action" id="finish-memory" type="button" data-close-box hidden>Close the Box &amp; Walk to the Shore →</button>
         <p class="lock-note" id="memory-lock-note" role="status"></p>
