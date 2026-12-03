@@ -63,7 +63,7 @@ const envelopeIndex = memories.length - 1;
 const lockMessage = "Open the marked keepsake first to uncover this memory.";
 const shoreLockMessage = "Explore all five keepsakes before walking to the shore.";
 const openingDuration = 2700;
-const closingDuration = 2350;
+const closingDuration = 1250;
 const lockNotes = document.querySelectorAll(".lock-note");
 let currentScreen = "home";
 let currentMemory = null;
@@ -406,11 +406,12 @@ function setCloseup(enabled) {
 
 inspectSize.addEventListener("click", () => setCloseup(!inspection.classList.contains("is-closeup")));
 document.querySelector(".replay-drift").addEventListener("click", () => {
-  byId("shore").querySelector(".shore-sequence").scrollIntoView({ block: "start" });
-  document.querySelectorAll(".drifting-box, .shore-caption").forEach((element) => element.getAnimations().forEach((animation) => {
+  const panel = document.querySelector(".shore-scene");
+  panel.scrollIntoView({ block: "start" });
+  panel.getAnimations({ subtree: true }).forEach((animation) => {
     animation.currentTime = 0;
     animation.play();
-  }));
+  });
 });
 
 document.addEventListener("click", (event) => {
