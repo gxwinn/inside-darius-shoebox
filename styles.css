@@ -131,14 +131,31 @@ main { min-height: max(35rem, calc(100svh - 10rem)); }
 .artifact:is(:hover, :focus-visible) .memory-label { background: #fff5dc; box-shadow: 0 0 .8rem #fff3b9; }
 .artifact-layout:has(.artifact:is(:hover, :focus-visible)) .artifact:not(:hover, :focus-visible) { opacity: .57; }
 .closing-lid {
-  pointer-events: none; position: absolute; inset: 1% 2%; z-index: 2; border: .35rem solid #ad7047; border-radius: 6px;
-  background: linear-gradient(90deg, transparent 48.8%, #e9c995 49.4%, #ad764d 50%, transparent 50.6%), linear-gradient(transparent 48.5%, #dfb77e 49.3%, #ad764d 50.1%, transparent 50.7%), linear-gradient(147deg, #e5b07b, #ac6745);
-  box-shadow: inset 0 0 3rem #925737, 0 12px 24px #4b283d55;
+  position: absolute;
+  inset: 2% 2.6% 4%;
+  z-index: 2;
   opacity: 0;
+  pointer-events: none;
+  transform-origin: center 12%;
 }
-.closing .closing-lid { animation: close-lid 1.08s ease-in-out both; }
-.closing .artifact { transform: translate(12%, 8%) rotate(0) scale(.8); opacity: .35; }
-@keyframes close-lid { from { transform: translateY(-18%) rotateX(55deg); opacity: 0; } 35% { opacity: 1; } to { transform: none; opacity: 1; } }
+.closing-lid img { width: 100%; height: 100%; object-fit: fill; }
+.closing-lid span {
+  position: absolute;
+  inset: 82% 5% 7% 81%;
+  display: grid;
+  place-items: center;
+  color: #62425c;
+  font: clamp(.5rem, 1.05vw, .9rem)/1 Kalam,cursive;
+  text-align: center;
+}
+.closing .closing-lid { animation: close-lid 1.64s cubic-bezier(.25,.6,.35,1) both; }
+.closing .artifact { transform: translateY(.4rem) scale(.94); opacity: .18; }
+@keyframes close-lid {
+  from { transform: translateY(-17%) rotateX(66deg); opacity: 0; }
+  24% { opacity: 1; }
+  78% { transform: translateY(0) rotateX(-1.5deg); }
+  to { transform: none; opacity: 1; }
+}
 .timeline { display: flex; justify-content: center; gap: .3rem 1rem; flex-wrap: wrap; margin: 1.45rem auto 0; }
 .timeline-link { min-height: 2.7rem; padding: .55rem .6rem; border-bottom: 1px solid #cbb6ad; font-size: .9rem; text-decoration: none; }
 .timeline-link:is(:hover, :focus-visible) { color: var(--accent); border-color: var(--accent); }
@@ -311,7 +328,6 @@ h1,h2,h3,.wordmark,.button,.memory-label strong,.eyebrow { font-family: Marker, 
 .section-intro .eyebrow { justify-content:flex-start; }
 .artifact .memory-label,.source-quote { border:2px solid var(--ink); border-radius:var(--frame); background:#fff0d2; color:var(--ink); box-shadow:2px 3px var(--ink); }
 .artifact img { mask-image:radial-gradient(ellipse,#000 57%,transparent 77%); }
-.closing-lid { background:#b26c42 url("assets/closed-box.jpg") center / cover; border:3px solid var(--ink); }
 .timeline-link { background:#f2dcb5; transform:rotate(-1deg); font-size:1rem; }
 .timeline-link:nth-child(even) { transform:rotate(1deg); }
 .shore { background:var(--stock),var(--cream); }
@@ -358,6 +374,8 @@ body,.essay-text,.hero .subtitle,.scene-prompt,.memory-chapter,.turn-hint { font
   transform: rotate(-.6deg);
 }
 .wordmark .box-mark { width: 1.65rem; height: 1.44rem; }
+.wordmark[aria-current="page"] { padding: .45rem; }
+.wordmark[aria-current="page"] .brand-title { display: none; }
 .wordmark > span:last-child {
   padding: .2rem .44rem .13rem;
   background: #edd5a6;
@@ -673,7 +691,24 @@ body,.essay-text,.hero .subtitle,.scene-prompt,.memory-chapter,.turn-hint { font
 .sketch-hotspot { --x: 49%; --y: 9%; --w: 47%; --h: 77%; }
 #heartbeat { --balloon-tail: 73%; background: #ddd4e9; }
 #sealed { background: #e6c0b3; }
-.envelope-label { position: absolute; inset: 61% auto auto 8%; width: 33%; color: #62425c; font: clamp(.66rem, 2.9cqi, 1.14rem)/1.17 var(--sans); transform: rotate(-4deg); }
+.envelope-label {
+  position: absolute;
+  left: 5%;
+  bottom: 31.5%;
+  width: 39%;
+  padding: .27em .27em .16em;
+  border: 1px solid #58384a;
+  border-radius: 1px 4px 2px 3px / 4px 2px 4px 1px;
+  box-shadow: 1px 2px #8b6370;
+  background: #f5deaf;
+  color: #543043;
+  font: clamp(.64rem, 2.65cqi, 1.08rem)/1.08 var(--sans);
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+.envelope-label strong { display: block; padding-top: .1em; -webkit-text-stroke: .25px currentColor; }
 .envelope-stage[data-active="heartbeat"] .prop-illustration { transform: scale(1.075) rotate(.6deg); transform-origin: 73% 56%; }
 .artifact:not(.locked):is(:hover, :focus-visible) img { transform: scale(1.12); filter: drop-shadow(1px 0 #352740) drop-shadow(-1px 0 #352740); }
 .artifact img { transition: transform .27s ease, filter .24s ease; }
@@ -713,7 +748,7 @@ body,.essay-text,.hero .subtitle,.scene-prompt,.memory-chapter,.turn-hint { font
   line-height: 1.27;
   text-transform: uppercase;
   transform: rotate(-1.4deg);
-  animation: shore-caption-in .95s 3.5s both;
+  animation: shore-caption-in .95s 5.15s both;
 }
 @keyframes shore-caption-in {
   from { opacity: 0; transform: translateY(5px) rotate(-1.4deg); }
@@ -724,14 +759,14 @@ body,.essay-text,.hero .subtitle,.scene-prompt,.memory-chapter,.turn-hint { font
   width: clamp(6.75rem, 20vw, 18rem);
   aspect-ratio: 3 / 2;
   transform-origin: center 60%;
-  animation: drift-panel 8.5s .35s cubic-bezier(.35,.14,.65,1) both;
+  animation: drift-panel 8.35s .55s cubic-bezier(.32,.14,.65,1) both;
 }
 .box-float, .box-wake { position: absolute; pointer-events: none; }
 .box-float {
   inset: 0;
   z-index: 1;
   background: url("assets/drifting-box.png") center / contain no-repeat;
-  animation: float-with-tide 2.65s ease-in-out infinite;
+  animation: float-with-tide 2.65s ease-in-out infinite, slip-past-wave .92s 7.92s ease-in both;
 }
 .box-wake {
   inset: 55% -24% auto -20%;
@@ -750,11 +785,15 @@ body,.essay-text,.hero .subtitle,.scene-prompt,.memory-chapter,.turn-hint { font
   border-radius: inherit;
 }
 @keyframes drift-panel {
-  0% { left: 22%; top: 67%; transform: scale(1.02); opacity: 1; }
+  0% { left: 19%; top: 66%; transform: scale(1.02); opacity: 1; }
   17% { left: 29%; top: 64%; transform: scale(.94); opacity: 1; }
   55% { left: 48%; top: 49%; transform: scale(.55); opacity: 1; }
   83% { left: 61%; top: 40%; transform: scale(.24); opacity: .84; }
-  100% { left: 67%; top: 37%; transform: scale(.12); opacity: 0; }
+  100% { left: 67%; top: 37%; transform: scale(.16); opacity: 0; }
+}
+@keyframes slip-past-wave {
+  from { clip-path: polygon(0 0, 100% 0, 100% 100%, 71% 100%, 32% 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 100% 0, 100% 27%, 71% 24%, 32% 29%, 0 24%); }
 }
 @keyframes float-with-tide {
   0%, 100% { transform: translateY(1%) rotate(-3deg); }

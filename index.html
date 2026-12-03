@@ -13,7 +13,7 @@
   <a href="#main" class="skip-link">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="wordmark" href="#home"><span class="box-mark" aria-hidden="true"></span><span>Inside Darius’s Shoebox</span></a>
+      <a class="wordmark" href="#home" aria-label="Cover" aria-current="page"><span class="box-mark" aria-hidden="true"></span><span class="brand-title">Inside Darius’s Shoebox</span></a>
       <nav aria-label="Project navigation">
         <a href="#about">About the Project</a>
         <a href="#works-cited">Works Cited</a>
@@ -34,7 +34,6 @@
           <p class="welcome" id="landing-intro">At the end of Ram V’s graphic novel, Darius Shah hides the secret to immortality inside an old shoebox on his closet shelf, and Laila lets it drift closed into the sea. What if the box held more than just a formula? Open it to trace the five memories that made him leave eternal life untouched.</p>
           <div class="hero-actions">
             <button type="button" class="button primary" data-open-box>Open the Box</button>
-            <a class="text-link" href="#about">About the Project</a>
           </div>
         </div>
         <figure class="hero-figure">
@@ -65,7 +64,10 @@
       </div>
       <div class="box-scene">
         <div class="artifact-layout" id="artifact-layout"></div>
-        <div class="closing-lid" aria-hidden="true"></div>
+        <div class="closing-lid" aria-hidden="true">
+          <img src="assets/box-lid.png" alt="" width="900" height="600">
+          <span>Darius Shah</span>
+        </div>
       </div>
       <nav aria-label="Memory timeline" class="timeline" id="timeline"></nav>
       <p class="lock-note" id="box-lock-note" role="status"></p>
@@ -89,7 +91,6 @@
         <div class="document-actions">
           <a class="button primary" href="#box">Return to the Box</a>
           <button class="replay-drift text-link" type="button">Replay the Drift</button>
-          <a class="text-link" href="#works-cited">View Works Cited</a>
         </div>
       </div>
     </section>
@@ -209,8 +210,8 @@
   <template id="visual-5">
     <figure class="specimen">
       <div class="prop-stage envelope-stage">
-        <img class="prop-illustration" src="assets/envelope.jpg" alt="A sealed envelope and a clipped ink sketch of a three-legged puppy" width="512" height="512">
-        <span class="envelope-label">The Secret to Unending Life</span>
+        <img class="prop-illustration" src="assets/envelope.jpg" alt="A sealed envelope and a clipped ink sketch of a three-legged puppy wearing a bandage" width="512" height="512">
+        <span class="envelope-label">The Secret to <strong>Unending Life</strong></span>
         <button class="ink-hotspot seal-hotspot" type="button" data-reveal="sealed" data-resist aria-pressed="false" aria-controls="sealed"><span>Try the seal</span></button>
         <button class="ink-hotspot sketch-hotspot" type="button" data-reveal="heartbeat" aria-pressed="false" aria-controls="heartbeat"><span>Lift the sketch</span></button>
         <div class="ink-reveals" aria-live="polite">

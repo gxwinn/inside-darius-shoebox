@@ -63,7 +63,7 @@ const envelopeIndex = memories.length - 1;
 const lockMessage = "Open the marked keepsake first to uncover this memory.";
 const shoreLockMessage = "Explore all five keepsakes before walking to the shore.";
 const openingDuration = 2700;
-const closingDuration = 1250;
+const closingDuration = 1880;
 const lockNotes = document.querySelectorAll(".lock-note");
 let currentScreen = "home";
 let currentMemory = null;
@@ -236,6 +236,9 @@ function showMemory(index) {
 
 function showScreen(screen) {
   currentScreen = screen;
+  const coverLink = document.querySelector(".wordmark");
+  if (screen === "home") coverLink.setAttribute("aria-label", "Cover");
+  else coverLink.removeAttribute("aria-label");
   screens.forEach((section) => { section.hidden = section.id !== screen; });
   document.querySelectorAll(".site-header a").forEach((link) => {
     if (link.hash === `#${screen}`) link.setAttribute("aria-current", "page");
