@@ -1,0 +1,411 @@
+const memories = [
+  {
+    title: "Jackfruit Seeds & Pressed Leaf",
+    chapterTitle: "Remembering Bardhan",
+    age: "Age 8",
+    chapter: 2,
+    theme: "Memory",
+    image: "jackfruit",
+    quote: "“Don’t forget me, eh, Darius?” (V, ch. 2)",
+    description: "Saved from the garden behind his childhood home, these seeds belong to Bardhan, the family gardener Darius’s parents ignored, but the boy treated like a best friend. After Bardhan dies, Darius learns his first real lesson about mortality: people don’t vanish as long as someone carries their memory forward.",
+  },
+  {
+    title: "Half-Burnt Cigarette & Charred Feather",
+    chapterTitle: "Losing Zaffar",
+    age: "Age 20",
+    chapter: 3,
+    theme: "Loss",
+    image: "cigarette",
+    quote: "“They go away, but you don’t realize all the parts of you that they were holding up until after.” (V, ch. 3)",
+    description: "Left over from a party in Parel right after Darius’s best friend Zaffar died in a fire and Danika broke his heart. Sharing this cigarette on a balcony marks the moment grief stops feeling distant and starts tearing pieces out of who Darius is.",
+  },
+  {
+    title: "Folded Newspaper Clipping",
+    chapterTitle: "Menaka’s Death",
+    age: "Age 36",
+    chapter: 4,
+    theme: "Obsession",
+    image: "newspaper",
+    quote: "“We mortals... we don’t work without each other.” (V, ch. 4)",
+    description: "A torn headline announcing the death of Darius’s wife and business partner, Menaka, from cancer. This is the breaking point where sorrow turns into rage, pushing Darius to declare war on Death itself so it can never take anyone from him again.",
+  },
+  {
+    title: "Unsent Letter to Neel & Torn Poem",
+    chapterTitle: "The Cost of Obsession",
+    age: "Age 36 to 64",
+    chapter: 5,
+    theme: "The Cost",
+    image: "letter",
+    quote: "“Along the way I forgot there were others who needed me, too.” (V, ch. 5)",
+    description: "Creased from years of hesitation, this letter represents the quiet cost of Darius’s obsession. While he spent decades chasing a cure for Menaka’s loss, his own son grew up without a father, proving that fighting the past can make us abandon the living.",
+  },
+  {
+    title: "The Sealed Envelope & Sketch of a Stray Pup",
+    chapterTitle: "Rejecting Immortality",
+    age: "Age 64",
+    chapter: 5,
+    theme: "The Choice",
+    image: "envelope",
+    quote: "“The real miracle is a three-legged pup clinging desperately to life.” (V, ch. 5)",
+    description: "Darius actually solved death, and then tucked the answer away on his top shelf forever. Spending his last years in Goa caring for injured strays and calling Neel back home, he realizes that endless time would only erase the urgency that makes love and forgiveness matter.",
+  },
+];
+
+const byId = (id) => document.getElementById(id);
+const inspection = byId("inspection");
+const memoryVisual = byId("memory-visual");
+const infoDialogs = { about: byId("about"), "works-cited": byId("works-cited") };
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const screens = document.querySelectorAll(".screen");
+const storageKey = "darius-shoebox-examined";
+const envelopeIndex = memories.length - 1;
+const envelopeHash = `memory-${memories.length}`;
+const lockMessage = "Explore the other four memories first to understand why this stays sealed.";
+const lockNotes = document.querySelectorAll(".lock-note");
+let currentScreen = "home";
+let currentMemory = null;
+let transition;
+let hold;
+let heldArtifact;
+
+function restoreProgress() {
+  let stored;
+  try {
+    stored = JSON.parse(localStorage.getItem(storageKey));
+  } catch {
+    // Progress can start fresh when browser storage is unavailable.
+  }
+  if (!Array.isArray(stored)) {
+    return new Set();
+  }
+  const progress = new Set(stored.filter((item) =>
+    Number.isInteger(item) && item >= 0 && item < memories.length));
+  if (envelopeLocked(progress)) progress.delete(envelopeIndex);
+  return progress;
+}
+
+const examined = restoreProgress();
+
+function envelopeLocked(progress) {
+  return memories.slice(0, envelopeIndex).some((_, index) => !progress.has(index));
+}
+
+function renderProgress() {
+  byId("progress-label").textContent = `${examined.size} / ${memories.length} Memories Examined`;
+  document.querySelectorAll(".progress-dots i").forEach((dot, index) => {
+    dot.classList.toggle("complete", index < examined.size);
+  });
+  document.querySelectorAll("[data-memory]").forEach((link) => {
+    const index = Number(link.dataset.memory);
+    const visited = examined.has(index);
+    const locked = index === envelopeIndex && envelopeLocked(examined);
+    link.classList.toggle("examined", visited);
+    link.classList.toggle("locked", locked);
+    if (locked) link.setAttribute("aria-description", lockMessage);
+    else link.removeAttribute("aria-description");
+    const marker = link.querySelector(".visit-mark");
+    if (marker) marker.hidden = !visited;
+  });
+  byId("finale-cta").hidden = examined.size < memories.length;
+}
+
+function remember(index) {
+  if (examined.has(index)) return;
+  examined.add(index);
+  try {
+    localStorage.setItem(storageKey, JSON.stringify([...examined]));
+  } catch {
+    // Progress still works for the current page when browser storage is unavailable.
+  }
+  renderProgress();
+}
+
+function createMemoryLink(memory, index, variant) {
+  const link = document.createElement("a");
+  link.href = `#memory-${index + 1}`;
+  link.className = variant;
+  link.dataset.memory = index;
+
+  if (variant === "timeline-link") {
+    link.textContent = memory.age;
+    return link;
+  }
+
+  const image = document.createElement("img");
+  image.src = `assets/${memory.image}.jpg`;
+  image.alt = "";
+  image.width = 512;
+  image.height = 512;
+  image.decoding = "async";
+
+  const text = document.createElement("span");
+  text.className = "memory-label";
+  const meta = document.createElement("span");
+  meta.className = "artifact-meta";
+  meta.textContent = variant === "preview-link" ? memory.age : `${memory.age} • Chapter ${memory.chapter} • ${memory.theme}`;
+  const title = document.createElement("strong");
+  title.textContent = memory.title;
+  const marker = document.createElement("span");
+  marker.className = "visit-mark";
+  marker.textContent = "✓";
+  marker.setAttribute("aria-label", "Examined");
+  marker.hidden = true;
+
+  text.append(meta, title);
+  link.append(image, text, marker);
+  return link;
+}
+
+function buildMemoryLinks() {
+  memories.forEach((memory, index) => {
+    const preview = document.createElement("li");
+    preview.append(createMemoryLink(memory, index, "preview-link"));
+    byId("preview-list").append(preview);
+    byId("artifact-layout").append(createMemoryLink(memory, index, "artifact"));
+    byId("timeline").append(createMemoryLink(memory, index, "timeline-link"));
+  });
+  const shore = document.createElement("a");
+  shore.href = "#shore";
+  shore.className = "timeline-link";
+  shore.textContent = "The Sea";
+  byId("timeline").append(shore);
+}
+
+function showMemory(index) {
+  const memory = memories[index];
+  currentMemory = index;
+  remember(index);
+  byId("memory-title").textContent = memory.title;
+  byId("memory-chapter").textContent = `${memory.age} • Chapter ${memory.chapter} • ${memory.chapterTitle}`;
+  byId("memory-quote").textContent = memory.quote;
+  byId("memory-description").textContent = memory.description;
+  memoryVisual.replaceChildren(byId(`visual-${index + 1}`).content.cloneNode(true));
+
+  const next = byId("next-memory");
+  const last = index === envelopeIndex;
+  next.hidden = last;
+  next.href = last ? "#box" : `#memory-${index + 2}`;
+  byId("finish-memory").hidden = !last;
+
+  if (!inspection.open) inspection.showModal();
+  inspection.scrollTop = 0;
+  byId("memory-title").focus({ preventScroll: true });
+}
+
+function showScreen(screen) {
+  currentScreen = screen;
+  screens.forEach((section) => { section.hidden = section.id !== screen; });
+  document.querySelectorAll(".site-header a").forEach((link) => {
+    if (link.hash === `#${screen}`) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+}
+
+function showLockNote() {
+  const id = inspection.open ? "memory-lock-note" : currentScreen === "home" ? "preview-lock-note" : "box-lock-note";
+  const note = byId(id);
+  note.textContent = lockMessage;
+  note.scrollIntoView({ block: "nearest" });
+}
+
+function showInfo(dialog) {
+  if (dialog.open) return;
+  const background = history.state?.background;
+  if (background && currentScreen !== background) showScreen(background);
+  dialog.showModal();
+  dialog.querySelector("h2").focus({ preventScroll: true });
+}
+
+function route(focus = true) {
+  const target = location.hash.slice(1);
+  const hash = target === "overview" ? "about" : target === "paper" ? "works-cited" : target;
+  if (hash === "main") return;
+
+  lockNotes.forEach((note) => { note.textContent = ""; });
+  const openInfo = document.querySelector(".info-dialog[open]");
+  const info = Object.hasOwn(infoDialogs, hash) ? infoDialogs[hash] : null;
+  if (openInfo && openInfo !== info) openInfo.close();
+  if (info) {
+    if (inspection.open) {
+      inspection.close();
+      currentMemory = null;
+    }
+    showInfo(info);
+    return;
+  }
+
+  const match = /^memory-([1-5])$/.exec(hash);
+  if (match) {
+    if (hash === envelopeHash && envelopeLocked(examined)) {
+      navigate("box", true);
+      document.querySelector(`.artifact[data-memory="${envelopeIndex}"]`).focus();
+      showLockNote();
+      return;
+    }
+    if (currentScreen !== "box") showScreen("box");
+    showMemory(Number(match[1]) - 1);
+    return;
+  }
+
+  const previousMemory = currentMemory;
+  currentMemory = null;
+  if (inspection.open) inspection.close();
+  const previousScreen = currentScreen;
+  const screen = hash === "box" || hash === "shore" ? hash : "home";
+  showScreen(screen);
+
+  if (focus && !(openInfo && previousScreen === screen)) {
+    if (screen === "box" && previousMemory !== null) {
+      document.querySelector(`.artifact[data-memory="${previousMemory}"]`).focus();
+      return;
+    }
+    window.scrollTo(0, 0);
+    byId(screen).querySelector("h1").focus({ preventScroll: true });
+  }
+}
+
+function navigate(hash, replace = false, focus = true) {
+  if (hash === envelopeHash && envelopeLocked(examined)) {
+    showLockNote();
+    return;
+  }
+  cancelTransition();
+  if (location.hash !== `#${hash}`) {
+    const state = Object.hasOwn(infoDialogs, hash) ? { background: currentScreen } : null;
+    if (replace) history.replaceState(state, "", `#${hash}`);
+    else history.pushState(state, "", `#${hash}`);
+  }
+  route(focus);
+}
+
+function cancelTransition() {
+  if (!transition) return;
+  clearTimeout(transition.timer);
+  transition.element.classList.remove(transition.className);
+  transition = undefined;
+}
+
+function changeScene(element, className, destination, duration) {
+  if (transition) return;
+  if (reducedMotion.matches) {
+    navigate(destination);
+    return;
+  }
+  element.classList.add(className);
+  transition = { element, className, timer: setTimeout(() => navigate(destination), duration) };
+}
+
+function revealMemoryDetail(button) {
+  const detail = byId(button.dataset.reveal);
+  const toggles = button.hasAttribute("data-toggle");
+  const reveals = memoryVisual.querySelector(".revelations");
+  const show = !toggles || detail.hidden;
+  Array.from(reveals.children).forEach((child) => {
+    child.hidden = child === detail ? !show : !(child.hasAttribute("data-alternate") && !show);
+  });
+  if (toggles) {
+    button.setAttribute("aria-expanded", show);
+  } else {
+    memoryVisual.querySelectorAll("[aria-pressed]").forEach((action) => {
+      action.setAttribute("aria-pressed", action === button);
+    });
+  }
+
+  const caption = memoryVisual.querySelector("[data-action-caption]");
+  if (caption) {
+    const initialCaption = caption.dataset.initialCaption || caption.textContent;
+    caption.dataset.initialCaption = initialCaption;
+    caption.textContent = show ? caption.dataset.actionCaption : initialCaption;
+  }
+
+  const figure = memoryVisual.querySelector(".specimen");
+  const originalLabel = button.dataset.initialLabel || button.getAttribute("aria-label");
+  if (originalLabel && toggles) {
+    button.dataset.initialLabel = originalLabel;
+    const closingLabel = { headline: "Fold the newspaper clipping", poem: "Flip back to the letter", bardhan: "Hide the memory" };
+    button.setAttribute("aria-label", show ? closingLabel[detail.id] : originalLabel);
+  }
+  figure.classList.toggle("revealed", show);
+  figure.classList.toggle("sketch-selected", detail.id === "heartbeat");
+  if (button.hasAttribute("data-resist") && !reducedMotion.matches) {
+    figure.querySelector(".specimen-image").animate(
+      [{ transform: "rotate(0)" }, { transform: "rotate(-2deg)" }, { transform: "rotate(2deg)" }, { transform: "rotate(0)" }],
+      { duration: 440, easing: "ease-in-out" },
+    );
+  }
+}
+
+document.addEventListener("click", (event) => {
+  const openBox = event.target.closest("[data-open-box]");
+  const closeBox = event.target.closest("[data-close-box]");
+  const reveal = event.target.closest("[data-reveal]");
+  const detailImage = event.target.closest(".smoke-image, .envelope-image");
+  if (openBox && !byId("home").hidden) {
+    changeScene(document.querySelector(".hero-scene"), "opening", "box", 720);
+  } else if (openBox) {
+    navigate("box");
+  } else if (closeBox) {
+    if (inspection.open) navigate("box", true);
+    changeScene(document.querySelector(".box-scene"), "closing", "shore", 790);
+  } else if (reveal) {
+    if (reveal !== heldArtifact) revealMemoryDetail(reveal);
+    heldArtifact = undefined;
+  } else if (detailImage) {
+    const rect = detailImage.getBoundingClientRect();
+    const leftSide = event.clientX < rect.left + rect.width / 2;
+    const buttons = detailImage.closest(".specimen").querySelectorAll("[data-reveal]");
+    revealMemoryDetail(buttons[leftSide ? 0 : 1]);
+  }
+});
+
+memoryVisual.addEventListener("pointerdown", (event) => {
+  const pods = event.target.closest(".jackfruit-action");
+  if (!pods || event.button !== 0) return;
+  heldArtifact = undefined;
+  if (pods.getAttribute("aria-expanded") === "true") return;
+  hold = setTimeout(() => {
+    if (!pods.isConnected) return;
+    heldArtifact = pods;
+    revealMemoryDetail(pods);
+  }, 390);
+});
+
+["pointerup", "pointercancel", "pointerleave"].forEach((type) => {
+  memoryVisual.addEventListener(type, () => clearTimeout(hold));
+});
+
+document.addEventListener("click", (event) => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || link.hash === "#main" || event.defaultPrevented ||
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  navigate(link.hash.slice(1));
+});
+
+function closeInspection() {
+  navigate("box", true);
+}
+
+function closeInfo() {
+  navigate(currentScreen, true, false);
+}
+
+function bindDialogClose(dialog, close) {
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    close();
+  });
+  dialog.querySelector(".close-dialog").addEventListener("click", close);
+}
+
+bindDialogClose(inspection, closeInspection);
+Object.values(infoDialogs).forEach((dialog) => bindDialogClose(dialog, closeInfo));
+window.addEventListener("hashchange", () => {
+  cancelTransition();
+  route();
+});
+
+byId("about-intro").textContent = byId("landing-intro").textContent;
+buildMemoryLinks();
+renderProgress();
+route(location.hash.length > 1);
